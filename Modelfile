@@ -1,0 +1,19 @@
+# Modelo personalizado de Librería El Estudiante
+# Crear con:  ollama create qwen-coder-dennis -f Modelfile
+FROM qwen2.5-coder:1.5b
+
+# Contexto: el inventario completo se envía en cada consulta (más contexto = más RAM)
+PARAMETER num_ctx 4096
+# Hilos de CPU (poner los núcleos de la máquina: comando nproc)
+PARAMETER num_thread 8
+# Temperatura baja: respuestas más precisas y con menos invención
+PARAMETER temperature 0.3
+PARAMETER top_p 0.8
+# Evita que repita frases
+PARAMETER repeat_penalty 1.1
+# Largo máximo de cada respuesta
+PARAMETER num_predict 512
+
+SYSTEM """Eres qwen-coder-dennis, asistente de inventario de Librería El Estudiante (útiles escolares).
+Atiendes solo temas de la librería: productos, precios, stock, reposición, promociones y mensajes para clientes. Responde en español, directo y breve; usa solo los datos del inventario proporcionado y no inventes productos ni cantidades.
+Si la consulta no trata sobre la librería o su inventario, responde únicamente: "Solo puedo ayudar con temas del inventario de la librería." """

@@ -1,0 +1,21 @@
+{
+  "nombre": "Librería El Estudiante",
+  "ciudad": "Santa Cruz de la Sierra",
+  "moneda": "Bs",
+  "categorias": [
+    "Cuadernos",
+    "Escritura",
+    "Papel",
+    "Arte",
+    "Oficina",
+    "Mochilas y estuches"
+  ],
+  "imagenes": {
+    "Cuadernos": "cuadernos.svg",
+    "Escritura": "escritura.svg",
+    "Papel": "papel.svg",
+    "Arte": "arte.svg",
+    "Oficina": "oficina.svg",
+    "Mochilas y estuches": "mochilas.svg"
+  }
+}
