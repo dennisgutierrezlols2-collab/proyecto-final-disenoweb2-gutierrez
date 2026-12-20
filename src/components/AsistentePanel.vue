@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import ChatMessages from './ChatMessages.vue'
 import ConversationList from './ConversationList.vue'
 import {
@@ -25,6 +25,8 @@ const activeId = ref(null)
 const draft = ref('')
 const sending = ref(false)
 const historialAbierto = ref(false)
+// Cuadro de texto del mensaje: se usa para devolverle el foco
+const mensajeInput = ref(null)
 
 let controller = null
 
@@ -70,6 +72,7 @@ async function loadModels() {
 function handleNew() {
   activeId.value = null
   draft.value = ''
+  enfocarMensaje()
 }
 
 function handleOpen(conversation) {
@@ -94,8 +97,15 @@ function handleRemove(conversation) {
   emit('aviso', `«${conversation.titulo}» se eliminó.`, 'danger')
 }
 
+// Deja el cursor en el cuadro de texto para seguir escribiendo
+async function enfocarMensaje() {
+  await nextTick()
+  mensajeInput.value?.focus()
+}
+
 function handleSuggest(idea) {
   draft.value = idea
+  enfocarMensaje()
 }
 
 function handleKeydown(event) {
@@ -155,6 +165,7 @@ async function handleSend() {
     sending.value = false
     controller = null
     updateConversation(conversation.id, {})
+    enfocarMensaje()
   }
 }
 
@@ -227,10 +238,10 @@ onBeforeUnmount(() => {
         <label for="mensaje" class="sr-only">Mensaje</label>
         <textarea
           id="mensaje"
+          ref="mensajeInput"
           v-model="draft"
           rows="3"
           placeholder="Pregunta sobre el inventario… (Enter para enviar, Shift + Enter para nueva línea)"
-          :disabled="sending"
           @keydown="handleKeydown"
         ></textarea>
       </div>
