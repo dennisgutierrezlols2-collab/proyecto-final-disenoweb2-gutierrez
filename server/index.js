@@ -1,6 +1,7 @@
 import express from 'express'
 import { actualizar, crear, eliminar, inventarioParaIA, listar, tienda } from './inventario.js'
 import { sugerirCompras } from './recomendaciones.js'
+import { FUERA_DE_TEMA, esModeloRemoto, esTemaAjeno } from './filtro.js'
 
 const HOST = '0.0.0.0'
 const PORT = Number(process.env.PORT) || 3001
@@ -93,7 +94,10 @@ app.get('/api/modelos', async (_req, res) => {
     }
 
     const data = await response.json()
-    const modelos = (Array.isArray(data?.models) ? data.models : []).map((m) => ({
+    // Solo modelos instalados en este equipo (se ocultan los de Ollama Cloud)
+    const modelos = (Array.isArray(data?.models) ? data.models : [])
+      .filter((m) => !esModeloRemoto(m))
+      .map((m) => ({
       nombre: String(m.name),
       tamano: formatearTamano(m.size),
       parametros: String(m.details?.parameter_size ?? ''),
@@ -123,6 +127,17 @@ app.post('/api/chat', async (req, res) => {
   }
   if (mensajes.length === 0 || mensajes[mensajes.length - 1].rol !== 'usuario') {
     res.status(400).json({ error: 'La conversación debe terminar con un mensaje del usuario.' })
+    return
+  }
+  if (esModeloRemoto(modelo)) {
+    res.status(400).json({ error: 'Solo se permiten modelos locales de Ollama.' })
+    return
+  }
+
+  // Filtro por palabras clave: lo claramente ajeno no llega al modelo
+  if (esTemaAjeno(mensajes[mensajes.length - 1].texto)) {
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+    res.end(`${JSON.stringify({ texto: FUERA_DE_TEMA })}\n${JSON.stringify({ fin: true })}\n`)
     return
   }
 
@@ -250,7 +265,8 @@ app.delete('/api/productos/:id', (req, res) => {
  */
 app.post('/api/recomendaciones-compra', async (req, res) => {
   const modelo = String(req.body?.modelo ?? '').trim().slice(0, 100)
-  res.json(await sugerirCompras(modelo))
+  // Con un modelo de la nube no se llama a la IA: se usan explicaciones locales
+  res.json(await sugerirCompras(esModeloRemoto(modelo) ? '' : modelo))
 })
 
 /**

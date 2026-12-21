@@ -5,7 +5,7 @@ FROM qwen2.5-coder:1.5b
 # Contexto: el inventario completo se envía en cada consulta (más contexto = más RAM)
 PARAMETER num_ctx 4096
 # Hilos de CPU (poner los núcleos de la máquina: comando nproc)
-PARAMETER num_thread 8
+PARAMETER num_thread 4
 # Temperatura baja: respuestas más precisas y con menos invención
 PARAMETER temperature 0.3
 PARAMETER top_p 0.8
