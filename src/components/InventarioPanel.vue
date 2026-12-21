@@ -72,6 +72,11 @@ const verCategorias = computed(
   () => !categoriaActiva.value && !busqueda.value.trim() && !soloAlertas.value,
 )
 
+// ¿Hay algún filtro activo en la barra (búsqueda, alertas u orden)?
+const filtrosActivos = computed(
+  () => busqueda.value.trim() !== '' || soloAlertas.value || orden.value !== 'nombre',
+)
+
 // Resumen de cada categoría para las tarjetas de la portada
 const categorias = computed(() =>
   tienda.categorias.map((categoria) => {
@@ -118,6 +123,13 @@ function volverACategorias() {
   categoriaActiva.value = ''
   busqueda.value = ''
   soloAlertas.value = false
+}
+
+// Limpiar los filtros de la barra: búsqueda, alertas y orden
+function limpiarFiltros() {
+  busqueda.value = ''
+  soloAlertas.value = false
+  orden.value = 'nombre'
 }
 
 function abrirNuevo() {
@@ -395,6 +407,8 @@ onMounted(cargarProductos)
           <option v-for="o in ORDENES" :key="o.id" :value="o.id">{{ o.texto }}</option>
         </select>
       </div>
+      <button type="button" class="btn btn--ghost btn--sm" @click="limpiarFiltros" v-if="filtrosActivos">Limpiar filtros</button>
+
       <label class="check">
         <input v-model="soloAlertas" type="checkbox" />
         Solo stock bajo o agotado
