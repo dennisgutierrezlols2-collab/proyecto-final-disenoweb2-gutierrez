@@ -162,7 +162,7 @@ pequeño se equivoca al sumar.
 | `public/categorias/` | Ilustraciones SVG de cada sección (hechas para el proyecto) |
 | `Modelfile` | Modelo personalizado de Ollama |
 | `SKILL.md` | Flujo de trabajo y reglas del proyecto para agentes de código (OpenCode) |
-| `docs/capturas/` | Capturas de los resultados |
+| `docs/capturas/` | Capturas de los resultados y de las sesiones de OpenCode |
 
 ### Filtro por palabras clave
 
@@ -237,7 +237,24 @@ curl -N -X POST http://127.0.0.1:3001/api/chat \
 | Con el inventario completo, el contexto de 2048 se quedaba corto | El `Modelfile` amplía el contexto a 4096 |
 | Un modelo de 30B agotó la memoria de la máquina virtual | Se usa un modelo de 1.5B, elegido por defecto |
 
-## 7. Relación con el ODS 8: Trabajo decente y crecimiento económico
+## 7. Uso de OpenCode
+
+Durante el desarrollo se usó **OpenCode 2.6.6** (aplicación de escritorio en la máquina virtual) como agente de
+codificación asistida, conectado a **OpenRouter** con el modelo **Free Models Router** (gratuito), en modo
+*Build*. La clave del proveedor la guarda OpenCode fuera del proyecto y no está en el repositorio. Las reglas del
+proyecto para el agente están en `SKILL.md`.
+
+| Tarea | Archivo | Prompt (resumen) | Resultado y ajustes | Commit |
+|---|---|---|---|---|
+| 1. Botón «Limpiar filtros» | `src/components/InventarioPanel.vue` | Agregar un botón que vacíe la búsqueda, desactive «solo stock bajo» y vuelva el orden a «nombre», visible solo con filtros activos | OpenCode ocultó por error toda la barra de filtros; se corrigió con un segundo prompt | `94d37b3` |
+| 2. Contexto del modelo | `server/index.js` | Mejorar `CONTEXTO` para que el modelo responda con el inventario y no pida datos al usuario | El primer cambio fue insuficiente y el segundo no editó el archivo; el tercero, con la línea exacta, sí | `b499530` |
+
+Cada cambio se revisó con `git diff`, `node --check` o `npm run build` y una prueba en el navegador antes del
+commit. Los commits hechos con OpenCode empiezan con «OpenCode:». Las capturas de las sesiones están en
+[`docs/capturas/`](docs/capturas/) (archivos `opencode-*`), y el proceso completo se documenta en el informe IMRyD
+entregado en Moodle.
+
+## 8. Relación con el ODS 8: Trabajo decente y crecimiento económico
 
 Una librería de barrio es un negocio pequeño que muchas veces lleva su inventario en cuadernos o planillas.
 Esta aplicación le permite controlar su stock y consultar a una asistente de IA sin pagar por cada consulta
