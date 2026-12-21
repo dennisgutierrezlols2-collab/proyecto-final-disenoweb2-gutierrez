@@ -12,7 +12,7 @@ const MAX_TEXTO = 4000 // caracteres máximos por mensaje
 
 // Datos de la tienda que acompañan al inventario en cada consulta.
 // El alcance, la respuesta fija y los parámetros (temperatura, contexto, etc.) están en el Modelfile.
-const CONTEXTO = `Datos de ${tienda.nombre} (${tienda.ciudad}, Bolivia). Precios en ${tienda.moneda}.`
+const CONTEXTO = `Datos de ${tienda.nombre} (${tienda.ciudad}, Bolivia). Precios en ${tienda.moneda}.\nEstos son los datos actuales del inventario: responde solo con ellos y nunca le pidas datos al usuario.`
 
 /**
  * El SYSTEM del Modelfile (quién es y qué temas atiende) se pierde si enviamos otra
